@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Work It Takes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888;
+    --faint: #555;
+    --core-accent: #c8b89a;
+    --core-bg: rgba(200,184,154,0.08);
+    --optional-accent: #6a6a6a;
+    --optional-bg: rgba(106,106,106,0.07);
+    --tag-core-bg: rgba(200,184,154,0.12);
+    --tag-core-text: #c8b89a;
+    --tag-opt-bg: rgba(106,106,106,0.12);
+    --tag-opt-text: #888;
+    --tip-bg: rgba(255,255,255,0.03);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 80px 32px 120px; }
+
+  header { margin-bottom: 72px; }
+
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--core-accent); font-weight: 400; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.1;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--core-accent); }
+
+  .subtitle {
+    font-size: 15px; color: var(--muted); font-weight: 300; max-width: 480px; line-height: 1.7;
+  }
+
+  .legend {
+    display: flex; gap: 24px; margin-top: 36px; padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .legend-pip { width: 8px; height: 8px; border-radius: 50%; }
+  .pip-core { background: var(--core-accent); }
+  .pip-opt { background: var(--optional-accent); }
+
+  .section { margin-bottom: 56px; }
+
+  .section-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--faint); font-weight: 400; margin-bottom: 16px;
+    padding-left: 20px;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .card:hover { border-color: var(--border-hover); }
+  .card.core { border-left: 2px solid var(--core-accent); }
+  .card.optional { border-left: 2px solid var(--optional-accent); }
+
+  .card-main {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 18px 20px;
+    background: var(--surface);
+  }
+  .card:hover .card-main { background: var(--surface2); }
+
+  .q-num {
+    font-size: 11px; color: var(--faint); min-width: 18px;
+    padding-top: 3px; font-weight: 400; flex-shrink: 0;
+  }
+
+  .q-body { flex: 1; }
+
+  .q-text {
+    font-size: 15px; color: var(--text); margin-bottom: 10px;
+    font-weight: 300; line-height: 1.6;
+  }
+
+  .q-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 20px; font-weight: 400;
+  }
+  .badge-core { background: var(--tag-core-bg); color: var(--tag-core-text); }
+  .badge-opt { background: var(--tag-opt-bg); color: var(--tag-opt-text); }
+
+  .note { font-size: 12px; color: var(--faint); }
+
+  .toggle-btn {
+    margin-left: auto; font-size: 11px; color: var(--faint);
+    background: none; border: 1px solid var(--border); border-radius: 20px;
+    padding: 3px 10px; cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+  }
+  .toggle-btn:hover { color: var(--muted); border-color: var(--border-hover); }
+  .card.open .toggle-btn { color: var(--core-accent); border-color: rgba(200,184,154,0.25); }
+
+  .tips {
+    display: none;
+    padding: 14px 20px 16px 54px;
+    background: var(--tip-bg);
+    border-top: 1px solid var(--border);
+  }
+  .card.open .tips { display: block; }
+
+  .tips-inner { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .tips-inner strong { color: rgba(200,184,154,0.8); font-weight: 400; }
+
+  .follow-ups { margin-top: 10px; }
+  .follow-up {
+    display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px;
+  }
+  .follow-up::before {
+    content: '→'; color: var(--faint); font-size: 12px; flex-shrink: 0; padding-top: 1px;
+  }
+
+  footer {
+    margin-top: 80px; padding-top: 28px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--faint); display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: gap;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 48px 20px 80px; }
+    h1 { font-size: 32px; }
+    .legend { flex-wrap: wrap; gap: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Podcast Interview Guide</div>
+    <h1>The Work <em>It Takes</em></h1>
+    <p class="subtitle">A structured question bank for interviewing industry professionals. Core questions form the backbone; optional questions adapt to your guest.</p>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-pip pip-core"></div> Core — always ask</div>
+      <div class="legend-item"><div class="legend-pip pip-opt"></div> Optional — situational</div>
+      <div class="legend-item" style="margin-left:auto; font-size:12px; color: #555;">Click any card for talking points</div>
+    </div>
+  </header>
+
+  <div class="section">
+    <div class="section-label">Opening — establish their story</div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">01</div>
+        <div class="q-body">
+          <p class="q-text">What's the work it took for you to get to where you are?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <span class="note">Use as intro tagline</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Frame it:</strong> "Give me the version you don't usually tell people — not the LinkedIn version."
+          <div class="follow-ups">
+            <div class="follow-up">What's the part of the story that rarely makes the highlight reel?</div>
+            <div class="follow-up">Was there a specific moment where the path became real to you?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">02</div>
+        <div class="q-body">
+          <p class="q-text">How did you get into the industry? Or what was your very first role?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <span class="note">Depends on answer to Q1</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Only use if Q1 doesn't cover the entry point.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Was it deliberate, or did you fall into it?</div>
+            <div class="follow-up">What did you think the industry was going to be — versus what it actually was?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The real costs of a career</div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">03</div>
+        <div class="q-body">
+          <p class="q-text">What did your career cost you that people don't usually talk about?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Strong vulnerability prompt — use if there's trust in the room.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Not financially — what did you give up personally, in your identity, or your health?</div>
+            <div class="follow-up">Looking back, was it worth that price?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">06</div>
+        <div class="q-body">
+          <p class="q-text">Did you ever seriously consider leaving advertising altogether? What made you stay?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <span class="note">Pairs well after Q3</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Lands harder once they've already acknowledged personal cost.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">What was the tipping point that nearly pushed you out?</div>
+            <div class="follow-up">Is there a version of you that left — what does that person look like now?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Competitive edge</div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">04</div>
+        <div class="q-body">
+          <p class="q-text">What's your unfair advantage?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <span class="note">Guest shapes this</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Great for revealing unexpected backgrounds.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">The thing others don't have that you didn't have to try hard to develop.</div>
+            <div class="follow-up">Something about your background that turned out to be an edge in disguise.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">05</div>
+        <div class="q-body">
+          <p class="q-text">Looking back, what's one skill that disproportionately accelerated your career that most people underestimate?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <span class="note">Overlaps with Q9 — pick one</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Q5 = skill that worked. Q9 = advice that didn't. Different angles — don't use both.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Not the obvious ones — not "networking" or "work hard". The weird one.</div>
+            <div class="follow-up">Would you have been able to see it at the time, or only in hindsight?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Background &amp; market context</div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">07</div>
+        <div class="q-body">
+          <p class="q-text">How did coming from your background shape the way you approached your career? What was harder than expected when entering this market?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <span class="note">Tailor to guest's background</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Only run this if their background is genuinely relevant to their story.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Was there something culturally that was an advantage — or a friction point?</div>
+            <div class="follow-up">Did you ever have to code-switch, and how did you feel about that?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Decision-making &amp; progression</div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">08</div>
+        <div class="q-body">
+          <p class="q-text">When you've had to choose between opportunities — roles, companies, salary — what criteria did you actually use? Not the ideal ones. The real ones.</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <span class="note">Shorten when asking aloud</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Shorter version: "Walk me through a move where the real reason was different from what you told people."</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Was it ego? Fear? Money? A person? Push for specifics.</div>
+            <div class="follow-up">In hindsight, was that the right framework — or did it cost you?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">11</div>
+        <div class="q-body">
+          <p class="q-text">When it comes to progression, what matters more to you: money or title?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Don't let them say "both" — push for a ranking.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Has that changed over time? What changed it?</div>
+            <div class="follow-up">If you had to give one up forever, which goes?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Industry realities &amp; myths</div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">09</div>
+        <div class="q-body">
+          <p class="q-text">What's a piece of career advice that sounds good, but you've found doesn't hold up in reality?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <span class="note">Use Q5 or Q9, not both</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Classic myth-bust format. Works well as a standalone content clip.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">The advice repeated constantly on LinkedIn that you think is actually harmful.</div>
+            <div class="follow-up">Where did it come from — and why does it keep spreading?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">10</div>
+        <div class="q-body">
+          <p class="q-text">In digital advertising, what actually drives higher salaries at senior levels — performance, relationships, visibility, or something else?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Push past theory — keep it concrete with a specific example.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Can you point to a moment where you saw this play out?</div>
+            <div class="follow-up">What do most people get wrong about how senior pay actually gets decided?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card optional" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">12</div>
+        <div class="q-body">
+          <p class="q-text">What's a common belief people have about making money in advertising that you think is wrong?</p>
+          <div class="q-meta">
+            <span class="badge badge-opt">Optional</span>
+            <span class="note">Overlaps with Q9 — use one or the other</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Use this or Q9, not both — unless the guest is on a roll.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">The myth junior people believe that experienced people know is false.</div>
+            <div class="follow-up">What would you tell your 25-year-old self to stop chasing?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Closing — actionable wisdom</div>
+
+    <div class="card core" onclick="toggle(this)">
+      <div class="card-main">
+        <div class="q-num">13</div>
+        <div class="q-body">
+          <p class="q-text">When it comes to salary negotiations, what advice do you give to young professionals?</p>
+          <div class="q-meta">
+            <span class="badge badge-core">Core</span>
+            <button class="toggle-btn">Talking points</button>
+          </div>
+        </div>
+      </div>
+      <div class="tips">
+        <div class="tips-inner">
+          <strong>Strong closer — leaves the audience with something actionable.</strong>
+          <div class="follow-ups">
+            <div class="follow-up">Give me a specific tactic, not a principle.</div>
+            <div class="follow-up">What's the biggest mistake you see people make?</div>
+            <div class="follow-up">What do you wish someone had told you before your first negotiation?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>The Work It Takes — Podcast Interview Guide</span>
+    <span>Click any card to expand talking points</span>
+  </footer>
+
+</div>
+<script>
+  function toggle(card) {
+    card.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
